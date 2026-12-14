@@ -1,0 +1,100 @@
+# MarginWealth — Multi-Segment Trading Platform
+
+Indian and global trading on one account: NSE/BSE equity, F&O, MCX commodities,
+forex, crypto and US stocks. **B-Book broker model** — every order is matched
+internally by the platform; external APIs (Zerodha, Infoway, MetaAPI, Binance)
+are used **only** for price feeds.
+
+| | URL |
+|---|---|
+| Website + trading app | https://marginwealth.live |
+| Admin panel | https://admin.marginwealth.live |
+| API | https://api.marginwealth.live (`/health`) |
+
+---
+
+## Repository layout
+
+```
+.
+├── backend/          FastAPI + MongoDB (Motor/Beanie) + Redis — one API for user + admin
+├── frontend-user/    Next.js 14 — public site, auth, trading app (port 3000)
+├── frontend-admin/   Next.js 14 — super-admin / admin / broker panel (port 3001)
+├── deploy/           nginx, systemd units, server scripts, deploy guide
+└── scripts/deploy.sh on-server git deploy (pull → rebuild changed parts → health check)
+```
+
+The two frontends share one API but run on separate hostnames with their own
+CORS origins and bundles; the admin client always sends `X-Admin-Api-Key`.
+
+---
+
+## Running locally
+
+Prereqs: Python 3.12, Node 20+, MongoDB 7+ (single-node **replica set** for
+transactions), Redis 7+.
+
+```bash
+# Backend
+cd backend
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                   # set JWT_SECRET, ADMIN_API_KEY
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# docs: http://localhost:8000/docs   health: http://localhost:8000/health
+
+# User app
+cd frontend-user && cp .env.example .env.local && npm install && npm run dev     # :3000
+
+# Admin app (NEXT_PUBLIC_ADMIN_KEY must equal the backend ADMIN_API_KEY)
+cd frontend-admin && cp .env.example .env.local && npm install && npm run dev    # :3001
+```
+
+The backend seeds itself on boot (`RUN_SEED_ON_STARTUP=true`): super admin from
+`SEED_SUPER_ADMIN_EMAIL` / `SEED_SUPER_ADMIN_PASSWORD`, segment settings,
+templates, brokerage plan, platform settings, holidays and instruments.
+
+---
+
+## Deploying
+
+Production runs on one Ubuntu host behind Cloudflare. Push to `main`, then on
+the server:
+
+```bash
+sudo -iu marginwealth bash /opt/marginwealth/scripts/deploy.sh
+```
+
+It pulls `origin/main`, rebuilds only what changed (backend reload, PM2 frontend
+reload, nginx sync) and runs a health check. Server layout, one-time setup and
+TLS are documented in [deploy/README.md](deploy/README.md). Secrets (`.env`
+files) live only on the server and are never committed.
+
+---
+
+## Architecture notes
+
+- **Money** is `bson.Decimal128` end-to-end; `backend/app/utils/decimal_utils.py`
+  is the only place floats are tolerated, at the I/O boundary.
+- **Settings hierarchy**: GLOBAL → TEMPLATE → USER OVERRIDE (highest wins),
+  resolved in `services/segment_settings_service.py` and cached in Redis.
+- **Background loops** (market ticks, pending-order poller, risk enforcer,
+  expiry cleanup, P&L sharing) run inside the FastAPI lifespan; with several
+  gunicorn workers a Redis leader lock makes exactly one worker run each loop.
+- **Realtime**: WebSockets at `/ws/marketdata`, `/ws/user`, `/ws/admin`, fanned
+  out across workers through Redis pub/sub.
+- **White-label**: admins can run their own brand (name, logo, custom domain)
+  on top of the platform; see `backend/DEPLOY_BRANDING.md`.
+
+## Security
+
+- Admin API requires a valid admin JWT **and** `X-Admin-Api-Key`, plus the IP
+  allow-list when `ADMIN_IP_WHITELIST` is set and TOTP 2FA when the admin has
+  enabled it.
+- JWT access/refresh tokens; refresh tokens are rotated and tracked in a Redis
+  allow-list; users are re-read from the DB on every request, so blocking an
+  account takes effect immediately.
+- Production refuses to boot with placeholder secrets, the default admin
+  password, debug on, or an unauthenticated MongoDB URL.
+- Rate limits in Redis (auth / default / trading tiers); security headers and
+  CORS limited to the platform's own origins.
