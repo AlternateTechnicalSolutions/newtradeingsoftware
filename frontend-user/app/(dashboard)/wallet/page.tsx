@@ -387,7 +387,7 @@ export default function WalletPage() {
                   balance; the next money added pays it back. */}
               {formatINR(Number(summary?.available_balance ?? 0))}
             </div>
-            <div className="text-[11px] opacity-80">Wallet · {selectedBank?.account_holder ?? "Hey Traders"}</div>
+            <div className="text-[11px] opacity-80">Wallet · {selectedBank?.account_holder ?? "QYNTRO"}</div>
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 /**
- * Hey Traders brand mark — circular logo featuring the green bull, candlestick chart, and typography.
+ * QYNTRO brand mark — circular logo featuring the green bull, candlestick chart, and typography.
  * Rendered as an SVG embedding /logo.png so it satisfies SVGProps<SVGSVGElement> cleanly across all components.
  */
 export function BrandGlyph({ className, ...props }: SVGProps<SVGSVGElement>) {

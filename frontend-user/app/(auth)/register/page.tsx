@@ -184,7 +184,7 @@ function RegisterPageInner() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoSrc}
-              alt={branding?.brand_name || "Hey Traders"}
+              alt={branding?.brand_name || "QYNTRO"}
               className="size-full rounded-full object-contain"
             />
           </div>

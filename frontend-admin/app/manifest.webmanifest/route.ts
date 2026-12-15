@@ -23,9 +23,9 @@ export const revalidate = 0;
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
 const PLATFORM_DEFAULT = {
-  name: "Hey Traders Admin",
-  short_name: "Hey Traders",
-  description: "Super-admin control panel for the Hey Traders platform.",
+  name: "QYNTRO Admin",
+  short_name: "QYNTRO",
+  description: "Super-admin control panel for the QYNTRO platform.",
   start_url: "/dashboard",
   scope: "/",
   // Standalone gives the installed app its own window without browser

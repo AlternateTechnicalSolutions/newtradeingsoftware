@@ -28,10 +28,10 @@ export const revalidate = 0;
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
 const PLATFORM_DEFAULT = {
-  name: "Hey Traders",
-  short_name: "Hey Traders",
+  name: "QYNTRO",
+  short_name: "QYNTRO",
   description:
-    "Trade Indian stocks, F&O, commodities, currencies, and crypto with Hey Traders.",
+    "Trade Indian stocks, F&O, commodities, currencies, and crypto with QYNTRO.",
   start_url: "/dashboard",
   scope: "/",
   display: "standalone",
