@@ -22,8 +22,9 @@ export function Wordmark({
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <BrandGlyph className={markClassName} />
-      <span className={cn("font-display font-bold leading-none tracking-tight", textClassName)}>
-        Hey<span className="text-brand"> Traders</span>
+      <span className={cn("font-display font-bold leading-none tracking-[0.06em]", textClassName)}>
+        <span className="bg-gradient-to-b from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">QYN</span>
+        <span className="bg-gradient-to-b from-[#FFE484] via-[#F5C84C] to-[#C88E1A] bg-clip-text text-transparent">TRO</span>
       </span>
     </span>
   );

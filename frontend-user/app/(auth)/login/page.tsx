@@ -7,7 +7,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowRight, GraduationCap, Loader2, Wrench, Zap } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Globe2,
+  GraduationCap,
+  Loader2,
+  Lock,
+  ShieldCheck,
+  User,
+  Wrench,
+  Zap,
+} from "lucide-react";
 import { useBranding } from "@/lib/branding-context";
 import { useAuthStore } from "@/stores/authStore";
 import { ApiError, AuthAPI, ProfileAPI, setTokens } from "@/lib/api";
@@ -36,13 +49,13 @@ export default function LoginPage() {
 
 function LoginSplash({ subtitle }: { subtitle: string }) {
   return (
-    <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center">
-      <div className="grid size-12 place-items-center rounded-2xl bg-primary/10">
-        <Loader2 className="size-5 animate-spin text-primary" />
+    <div className="flex min-h-[340px] flex-col items-center justify-center gap-3 p-8 text-center">
+      <div className="grid size-12 place-items-center rounded-2xl bg-[#F5C84C]/10 ring-1 ring-[#F5C84C]/30">
+        <Loader2 className="size-5 animate-spin text-[#F5C84C]" />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-medium text-foreground">Signing you in…</p>
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
+        <p className="text-sm font-medium text-white">Signing you in…</p>
+        <p className="text-xs text-slate-400">{subtitle}</p>
       </div>
     </div>
   );
@@ -52,7 +65,9 @@ function LoginPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { branding } = useBranding();
-  const logoSrc = branding?.logo_url ? `${API_URL}${branding.logo_url}` : "/logo.png";
+  const customLogoSrc = branding?.logo_url ? `${API_URL}${branding.logo_url}` : null;
+  const brandTitle = (branding?.brand_name ?? "").trim() || "QYNTRO";
+
   const login = useAuthStore((s) => s.login);
   const setUser = useAuthStore((s) => s.setUser);
   const hydrated = useAuthStore((s) => s.hydrated);
@@ -61,10 +76,8 @@ function LoginPageInner() {
   const [showPwd, setShowPwd] = useState(false);
   const [needs2fa, setNeeds2fa] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
-  // Maintenance popup — shown both when a live session gets kicked here
-  // (?maintenance=1, set by the api interceptor) and when a fresh login is
-  // rejected with MAINTENANCE_MODE below.
   const [maintenanceMsg, setMaintenanceMsg] = useState<string | null>(null);
+
   useEffect(() => {
     if (searchParams?.get("maintenance") === "1") {
       setMaintenanceMsg(
@@ -73,10 +86,6 @@ function LoginPageInner() {
     }
   }, [searchParams]);
 
-  // Capture a shared referral link's ?ref= BEFORE the user tries the demo,
-  // so admin/broker/sub-broker attribution survives demo-login → logout →
-  // register (the URL query is lost across those hops). Persisted under a key
-  // clearTokens() never touches; the register page consumes it on signup.
   const urlRef = (searchParams?.get("ref") || "").trim().toUpperCase();
   useEffect(() => {
     if (typeof window !== "undefined" && urlRef) {
@@ -153,7 +162,6 @@ function LoginPageInner() {
           return;
         }
         if (err.code === "MAINTENANCE_MODE") {
-          // Pool locked by the admin → prominent popup, not a toast.
           setMaintenanceMsg(err.message);
           return;
         }
@@ -177,185 +185,296 @@ function LoginPageInner() {
   }
 
   return (
-    <div>
+    <div className="grid lg:grid-cols-12">
       {maintenanceMsg && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           onClick={() => setMaintenanceMsg(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-card p-6 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-[#F5C84C]/25 bg-[#0A0F1D] p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-amber-500/15 text-amber-500">
+            <div className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-amber-500/15 text-[#F5C84C]">
               <Wrench className="size-6" />
             </div>
-            <h3 className="text-lg font-semibold">Under maintenance</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground">{maintenanceMsg}</p>
-            <Button className="mt-5 w-full" onClick={() => setMaintenanceMsg(null)}>
+            <h3 className="text-lg font-semibold text-white">Under maintenance</h3>
+            <p className="mt-1.5 text-sm text-slate-400">{maintenanceMsg}</p>
+            <Button className={cn(GOLD_BTN, "mt-5 h-11")} onClick={() => setMaintenanceMsg(null)}>
               OK
             </Button>
           </div>
         </div>
       )}
 
-      {/* Centered Brand Emblem & Welcome Header */}
-      <div className="flex flex-col items-center text-center">
-        <Link href="/" className="group relative mb-3.5 block transition-transform duration-200 hover:scale-105">
-          {/* Ambient trading glow behind logo */}
-          <div className="absolute -inset-2.5 rounded-full bg-gradient-to-tr from-emerald-500/40 via-teal-500/25 to-amber-500/35 blur-md opacity-85 group-hover:opacity-100 transition-opacity" />
-          <div className="relative size-20 rounded-full border-2 border-emerald-500/50 bg-[#070b16] p-1 shadow-2xl shadow-emerald-950 ring-4 ring-emerald-500/15">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={logoSrc}
-              alt={branding?.brand_name || "Hey Traders"}
-              className="size-full rounded-full object-contain"
-            />
+      {/* ── Left Brand Showcase Panel (Desktop) ─────────────────────── */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#04070F] p-8 lg:col-span-5 lg:flex">
+        {/* Sapphire + gold ambient halo behind the QYNTRO logo */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_26%,rgba(56,189,248,0.16),transparent_52%),radial-gradient(circle_at_50%_46%,rgba(245,200,76,0.14),transparent_58%)]"
+        />
+
+        <div className="relative z-10 flex flex-col items-center text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C84C]/30 bg-[#F5C84C]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C84C]">
+            <span className="size-1.5 rounded-full bg-[#F5C84C] animate-pulse" />
+            Next-Gen Trading Desk
           </div>
-        </Link>
 
-        {/* Live trading / virtual badge */}
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-emerald-400">
-          <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>VIRTUAL TRADING TERMINAL</span>
-        </div>
-
-        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Welcome back
-        </h1>
-        <p className="mt-1 text-xs text-white/60">
-          Sign in with your user ID or registered mobile number
-        </p>
-      </div>
-
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="identifier" className="text-xs font-medium text-white/80">User ID or mobile</Label>
-          <Input
-            id="identifier"
-            placeholder="e.g. HT1001 or 9876543210"
-            autoComplete="username"
-            className={FIELD}
-            {...form.register("identifier")}
-          />
-          {form.formState.errors.identifier && (
-            <p className="text-xs text-destructive">{form.formState.errors.identifier.message}</p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-xs font-medium text-white/80">Password</Label>
-            <Link href="/forgot-password" className="text-xs text-gold/90 hover:text-gold transition-colors">
-              Forgot password?
-            </Link>
+          {/* Full QYNTRO Brand Logo */}
+          <div className="relative mt-6 w-full max-w-[260px]">
+            {customLogoSrc ? (
+              <div className="mx-auto size-28 rounded-2xl border border-[#F5C84C]/30 bg-[#070B16] p-2 shadow-2xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={customLogoSrc}
+                  alt={brandTitle}
+                  className="size-full rounded-xl object-contain"
+                />
+              </div>
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src="/qyntro-logo.png"
+                alt="QYNTRO"
+                className="w-full rounded-2xl object-contain drop-shadow-[0_12px_32px_rgba(245,200,76,0.22)]"
+              />
+            )}
           </div>
-          <div className="relative">
-            <Input
-              id="password"
-              type={showPwd ? "text" : "password"}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              className={cn(FIELD, "pr-16")}
-              {...form.register("password")}
-            />
-            <button
-              type="button"
-              className="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground"
-              onClick={() => setShowPwd((v) => !v)}
-              aria-label={showPwd ? "Hide password" : "Show password"}
-            >
-              {showPwd ? "Hide" : "Show"}
-            </button>
-          </div>
-          {form.formState.errors.password && (
-            <p className="text-xs text-destructive">{form.formState.errors.password.message}</p>
-          )}
-        </div>
 
-        {needs2fa && (
-          <div className="space-y-1.5">
-            <Label htmlFor="two_fa_code" className="text-xs font-medium text-white/80">2FA verification code</Label>
-            <Input
-              id="two_fa_code"
-              inputMode="numeric"
-              maxLength={6}
-              placeholder="123456"
-              autoComplete="one-time-code"
-              className={cn(FIELD, "tracking-[0.3em]")}
-              {...form.register("two_fa_code")}
-            />
-          </div>
-        )}
+          <h2 className="mt-5 font-display text-xl font-bold tracking-tight text-white">
+            Global Markets.{" "}
+            <span className="bg-gradient-to-r from-[#FFE484] via-[#F5C84C] to-[#D49B27] bg-clip-text text-transparent">
+              Precision Execution.
+            </span>
+          </h2>
+          <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            Trade NSE/BSE Equities, F&amp;O, MCX Commodities, Global Forex, and Crypto from one unified obsidian terminal.
+          </p>
 
-        <Button type="submit" className={cn(GOLD_BTN, "mt-2 shadow-lg shadow-amber-500/15")} loading={form.formState.isSubmitting}>
-          Sign in {!form.formState.isSubmitting && <ArrowRight className="size-4 ml-1" />}
-        </Button>
-      </form>
-
-      <div className="my-5 flex items-center gap-3 text-xs text-white/30">
-        <span className="h-px flex-1 bg-white/10" />
-        or practice with demo
-        <span className="h-px flex-1 bg-white/10" />
-      </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        className="h-12 w-full rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] text-white hover:bg-emerald-500/[0.12] hover:border-emerald-500/40 transition-all font-medium text-sm group"
-        onClick={handleDemoLogin}
-        loading={demoLoading}
-      >
-        {!demoLoading && <Zap className="size-4 mr-2 text-gold group-hover:scale-110 transition-transform" />}
-        <span>Try demo — <span className="font-bold text-emerald-400">₹50,00,000</span> virtual funds</span>
-      </Button>
-
-      {/* Virtual Trading Training Disclaimer Banner */}
-      <div className="mt-5 rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/40 via-[#0B1020]/90 to-[#070b16] p-3.5 text-left shadow-xl shadow-black/50 backdrop-blur-md">
-        <div className="flex items-start gap-3">
-          <div className="grid size-7 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30 mt-0.5">
-            <GraduationCap className="size-4" />
-          </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                Educational & Training Notice
-              </span>
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[9px] font-semibold text-emerald-300">
-                Zero Risk
-              </span>
+          {/* Feature highlights */}
+          <div className="mt-6 grid w-full grid-cols-1 gap-2.5 text-left">
+            <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+              <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#F5C84C]/15 text-[#F5C84C]">
+                <Globe2 className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white">Multi-Segment Access</p>
+                <p className="text-[11px] text-slate-400">Indian F&amp;O, MCX, Forex &amp; Crypto</p>
+              </div>
             </div>
-            <p className="text-xs font-semibold leading-snug text-white/95">
-              No real money involved. This is a Virtual Trading Application which has all features to trade.
-            </p>
-            <p className="text-[11px] leading-relaxed text-white/65">
-              This application is used for exchanging views on markets for individual students for training purpose only.
-            </p>
+            <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+              <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-sky-400/15 text-sky-300">
+                <Activity className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white">Real-Time Tick Engine</p>
+                <p className="text-[11px] text-slate-400">Live charts, option chains &amp; instant fills</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+              <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-400/15 text-emerald-400">
+                <ShieldCheck className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white">Institutional Security</p>
+                <p className="text-[11px] text-slate-400">2FA protection &amp; encrypted sessions</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Educational notice cleanly anchored in left panel on desktop */}
+        <div className="relative z-10 mt-6 rounded-2xl border border-[#F5C84C]/20 bg-[#0A1020]/90 p-3.5 text-left">
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#F5C84C]/15 text-[#F5C84C]">
+              <GraduationCap className="size-3.5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#F5C84C]">
+                  Training &amp; Simulation
+                </span>
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">
+                  Zero Risk
+                </span>
+              </div>
+              <p className="text-[11px] leading-snug text-slate-300">
+                No real money involved. Virtual trading environment for market learning and strategy practice.
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      <p className="mt-5 text-center text-sm text-white/70">
-        New here?{" "}
-        <Link
-          href={urlRef ? `/register?ref=${encodeURIComponent(urlRef)}` : "/register"}
-          className="font-semibold text-gold hover:text-gold/80 hover:underline"
-        >
-          Open an account
-        </Link>
-      </p>
+      {/* ── Right Sign-in Form Panel ────────────────────────────────── */}
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-7 lg:p-10">
+        {/* Mobile Brand Header (hidden on lg where left showcase displays full logo) */}
+        <div className="mb-5 flex flex-col items-center text-center lg:hidden">
+          <Link href="/" className="block w-full max-w-[210px]">
+            {customLogoSrc ? (
+              <div className="mx-auto size-20 rounded-2xl border border-[#F5C84C]/35 bg-[#04070F] p-1.5 shadow-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={customLogoSrc} alt={brandTitle} className="size-full rounded-xl object-contain" />
+              </div>
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src="/qyntro-logo.png"
+                alt="QYNTRO"
+                className="w-full rounded-xl object-contain drop-shadow-[0_10px_24px_rgba(245,200,76,0.2)]"
+              />
+            )}
+          </Link>
+        </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-        <InstallPwaButton variant="compact" />
-        <TelegramLink />
+        <div className="text-center lg:text-left">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C84C]/25 bg-[#F5C84C]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#F5C84C]">
+            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>CLIENT TRADING TERMINAL</span>
+          </div>
+
+          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Welcome back
+          </h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Sign in with your user ID or registered mobile number to access {brandTitle}
+          </p>
+        </div>
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="identifier" className="text-xs font-medium text-slate-300">
+              User ID or mobile number
+            </Label>
+            <div className="relative">
+              <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+              <Input
+                id="identifier"
+                placeholder="e.g. QYN1001 or 9876543210"
+                autoComplete="username"
+                className={cn(FIELD, "pl-10")}
+                {...form.register("identifier")}
+              />
+            </div>
+            {form.formState.errors.identifier && (
+              <p className="text-xs text-destructive">{form.formState.errors.identifier.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password" className="text-xs font-medium text-slate-300">
+                Password
+              </Label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-[#F5C84C]/90 transition-colors hover:text-[#FFE484]"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+              <Input
+                id="password"
+                type={showPwd ? "text" : "password"}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                className={cn(FIELD, "pl-10 pr-11")}
+                {...form.register("password")}
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 transition-colors hover:text-[#F5C84C]"
+                onClick={() => setShowPwd((v) => !v)}
+                aria-label={showPwd ? "Hide password" : "Show password"}
+              >
+                {showPwd ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+            {form.formState.errors.password && (
+              <p className="text-xs text-destructive">{form.formState.errors.password.message}</p>
+            )}
+          </div>
+
+          {needs2fa && (
+            <div className="space-y-1.5">
+              <Label htmlFor="two_fa_code" className="text-xs font-medium text-slate-300">
+                2FA verification code
+              </Label>
+              <Input
+                id="two_fa_code"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="123456"
+                autoComplete="one-time-code"
+                className={cn(FIELD, "text-center font-mono tracking-[0.35em]")}
+                {...form.register("two_fa_code")}
+              />
+            </div>
+          )}
+
+          <Button type="submit" className={cn(GOLD_BTN, "mt-2")} loading={form.formState.isSubmitting}>
+            Sign in to Terminal {!form.formState.isSubmitting && <ArrowRight className="ml-1.5 size-4" />}
+          </Button>
+        </form>
+
+        <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-widest text-slate-500">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
+          or practice instantly
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="group h-12 w-full rounded-xl border border-white/15 bg-white/[0.03] text-sm font-medium text-white transition-all hover:border-[#F5C84C]/45 hover:bg-[#F5C84C]/[0.07]"
+          onClick={handleDemoLogin}
+          loading={demoLoading}
+        >
+          {!demoLoading && <Zap className="mr-2 size-4 text-[#F5C84C] transition-transform group-hover:scale-110" />}
+          <span>
+            Try demo — <span className="font-bold text-[#F5C84C]">₹50,00,000</span> virtual funds
+          </span>
+        </Button>
+
+        {/* Mobile Educational Notice */}
+        <div className="mt-5 rounded-2xl border border-[#F5C84C]/20 bg-[#0A1020]/80 p-3.5 text-left lg:hidden">
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#F5C84C]/15 text-[#F5C84C]">
+              <GraduationCap className="size-3.5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#F5C84C]">
+                Educational &amp; Training Notice · Zero Risk
+              </span>
+              <p className="text-[11px] leading-snug text-slate-300">
+                No real money involved. Virtual trading application for market training purposes only.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-6 text-center text-sm text-slate-400">
+          New to {brandTitle}?{" "}
+          <Link
+            href={urlRef ? `/register?ref=${encodeURIComponent(urlRef)}` : "/register"}
+            className="font-semibold text-[#F5C84C] transition-colors hover:text-[#FFE484] hover:underline"
+          >
+            Open an account
+          </Link>
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+          <InstallPwaButton variant="compact" />
+          <TelegramLink />
+        </div>
       </div>
     </div>
   );
 }
 
-/** Per-admin Telegram link — shows ONLY when the resolved brand (this
- *  admin's referral / custom domain) has a telegram_link set. Renders http(s)
- *  links only so a stored value can never become a javascript: href. */
 function TelegramLink() {
   const { branding } = useBranding();
   const link = (branding?.telegram_link ?? "").trim();
@@ -365,7 +484,7 @@ function TelegramLink() {
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-xs font-medium text-muted-foreground hover:text-foreground"
+      className="text-xs font-medium text-slate-400 hover:text-[#F5C84C]"
     >
       Join us on Telegram
     </a>

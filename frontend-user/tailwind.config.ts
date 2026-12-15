@@ -14,25 +14,25 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // MarginWealth royal blue, as a full scale. Brand identity + platform
-        // accent only — NEVER for trading semantics (green = buy/profit,
-        // red = sell/loss). Single source for the blue; public/*.svg and the
-        // icon generator repeat the literals because they render outside Tailwind.
+        // QYNTRO metallic gold scale. Brand identity + platform accent only —
+        // NEVER for trading semantics (green = buy/profit, red = sell/loss).
         brand: {
-          50: "#EEF2FF",
-          100: "#DFE6FF",
-          200: "#C2CEFF",
-          300: "#9AAEFC",
-          400: "#6E89F7",
-          500: "#3B5BDB",
-          600: "#2F4AC0",
-          700: "#263C9C",
-          800: "#1F317A",
-          900: "#18265C",
-          DEFAULT: "#3B5BDB",
+          50: "#FFFBEB",
+          100: "#FEF3C7",
+          200: "#FDE68A",
+          300: "#FCD34D",
+          400: "#F5C84C",
+          500: "#D49B27",
+          600: "#B87D14",
+          700: "#925E0E",
+          800: "#784A0F",
+          900: "#5C380C",
+          DEFAULT: "#D49B27",
         },
-        // Brand gold — the gem in the mark; highlights on the public site.
-        gold: "#E6B839",
+        // Luminous gold, platinum silver, and sapphire globe rim from the QYNTRO logo.
+        gold: "#F5C84C",
+        platinum: "#CBD5E1",
+        sapphire: "#38BDF8",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },

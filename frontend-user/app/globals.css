@@ -28,17 +28,17 @@
     --border: 220 13% 91%;               /* #e2e8f0 soft edge */
     --input: 220 13% 91%;
 
-    /* Brand royal blue — #3B5BDB (MarginWealth logo) */
-    --ring: 228 69% 55%;
-    --primary: 228 69% 55%;               /* #3B5BDB — logo blue */
-    --primary-foreground: 0 0% 100%;      /* white on blue */
+    /* Brand metallic gold — #B87D14 on light for crisp AA contrast */
+    --ring: 41 78% 44%;
+    --primary: 40 80% 42%;                /* #C18615 — QYNTRO burnished gold */
+    --primary-foreground: 0 0% 100%;      /* white on gold */
 
-    --secondary: 228 80% 97%;             /* faint blue chip bg */
-    --secondary-foreground: 228 69% 45%;
+    --secondary: 45 75% 96%;              /* faint champagne chip bg */
+    --secondary-foreground: 38 78% 32%;
     --destructive: 0 72% 51%;             /* red-600 */
     --destructive-foreground: 0 0% 100%;
-    --accent: 228 80% 97%;
-    --accent-foreground: 228 69% 45%;
+    --accent: 45 75% 96%;
+    --accent-foreground: 38 78% 32%;
 
     /* Trading-domain semantic colors — Zerodha-tuned */
     --buy: 142 65% 38%;                   /* #25a25a */
@@ -60,29 +60,29 @@
     color-scheme: light;
   }
 
-  /* ── Dark ──────────────────────────────────────────────────────── */
+  /* ── Dark (QYNTRO Obsidian + Metallic Gold) ───────────────────── */
   .dark {
-    --background: 224 71% 4%;             /* #020617 — slate-950 */
+    --background: 224 65% 3.5%;           /* #04070F — deep obsidian */
     --foreground: 210 40% 98%;
-    --card: 224 50% 8%;                   /* #0f172a */
+    --card: 222 45% 7%;                   /* #0A0F1C */
     --card-foreground: 210 40% 98%;
-    --popover: 224 50% 8%;
+    --popover: 222 45% 7%;
     --popover-foreground: 210 40% 98%;
-    --muted: 224 30% 15%;
+    --muted: 222 28% 13%;
     --muted-foreground: 215 20% 65%;
-    --border: 224 20% 18%;
-    --input: 224 20% 18%;
+    --border: 222 22% 16%;
+    --input: 222 22% 16%;
 
-    --ring: 228 88% 68%;
-    --primary: 228 88% 68%;               /* lighter logo blue for dark */
-    --primary-foreground: 224 71% 4%;
+    --ring: 44 89% 60%;
+    --primary: 44 89% 60%;                /* #F3C43F — luminous QYNTRO gold */
+    --primary-foreground: 224 65% 4%;
 
-    --secondary: 224 30% 18%;
-    --secondary-foreground: 228 90% 80%;
+    --secondary: 222 28% 15%;
+    --secondary-foreground: 44 89% 74%;
     --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
-    --accent: 224 30% 18%;
-    --accent-foreground: 228 90% 80%;
+    --accent: 222 28% 15%;
+    --accent-foreground: 44 89% 74%;
 
     --buy: 142 60% 50%;
     --sell: 354 78% 62%;
@@ -256,9 +256,10 @@
   .mp-gradient-text {
     background: linear-gradient(
       120deg,
-      hsl(var(--primary)) 0%,
-      #6366f1 50%,
-      #818cf8 100%
+      #FFE484 0%,
+      #F5C84C 45%,
+      #D49B27 75%,
+      #E2E8F0 100%
     );
     -webkit-background-clip: text;
             background-clip: text;
@@ -351,11 +352,11 @@
     --mp-text: 11 14 20;           /* #0B0E14 primary text */
     --mp-text-mut: 88 99 120;      /* #586378 muted text (AA on light) */
 
-    /* Brand hues — LOCKED, identical light & dark */
-    --mp-primary: 59 91 219;       /* #3B5BDB brand blue */
-    --mp-primary-2: 110 137 247;   /* #6E89F7 brand-400 */
-    --mp-accent: 230 184 57;       /* #E6B839 brand gold */
-    --mp-gold: 230 184 57;         /* #E6B839 */
+    /* Brand hues — QYNTRO metallic gold + sapphire accent */
+    --mp-primary: 212 155 39;      /* #D49B27 QYNTRO gold */
+    --mp-primary-2: 245 200 76;    /* #F5C84C luminous gold */
+    --mp-accent: 56 189 248;       /* #38BDF8 sapphire globe rim */
+    --mp-gold: 245 200 76;         /* #F5C84C */
     --mp-danger: 239 68 68;        /* #EF4444 */
     --mp-success: 34 197 94;       /* #22C55E */
 

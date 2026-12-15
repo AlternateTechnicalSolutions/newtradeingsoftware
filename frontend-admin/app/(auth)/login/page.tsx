@@ -1,17 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Sliders,
+} from "lucide-react";
 import { useAdminAuthStore } from "@/stores/authStore";
 import { ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InstallPWAButton } from "@/components/pwa/InstallPWAButton";
 
 const schema = z.object({
@@ -23,6 +32,7 @@ type FormValues = z.infer<typeof schema>;
 export default function AdminLoginPage() {
   const router = useRouter();
   const login = useAdminAuthStore((s) => s.login);
+  const [showPwd, setShowPwd] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -40,98 +50,182 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="dark relative flex min-h-screen items-center justify-center overflow-hidden bg-[#060914] p-4 text-foreground sm:p-6">
-      {/* Trading-desk ambient gradients */}
+    <main className="dark relative flex min-h-screen items-center justify-center overflow-hidden bg-[#03060D] p-4 text-foreground sm:p-6">
+      {/* QYNTRO obsidian atmospheric lighting: sapphire top horizon + metallic gold corner glows */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(16,185,129,0.22),transparent_65%),radial-gradient(ellipse_60%_45%_at_95%_100%,rgba(59,130,246,0.18),transparent_60%),radial-gradient(ellipse_50%_40%_at_5%_90%,rgba(245,158,11,0.12),transparent_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-8%,rgba(56,189,248,0.18),transparent_65%),radial-gradient(ellipse_55%_45%_at_12%_95%,rgba(245,200,76,0.14),transparent_60%),radial-gradient(ellipse_55%_45%_at_92%_85%,rgba(212,155,39,0.12),transparent_60%)]"
       />
-      {/* Subtle market grid lines */}
+      {/* Subtle precision grid */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(245,200,76,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(245,200,76,0.035)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_78%)]"
       />
 
-      {/* Decorative subtle trading chart trendline in the background */}
+      {/* Decorative metallic gold market trendline */}
       <svg
         aria-hidden
-        className="pointer-events-none absolute -bottom-10 right-0 h-80 w-full max-w-4xl text-emerald-500/10"
+        className="pointer-events-none absolute -bottom-10 right-0 h-80 w-full max-w-5xl text-[#F5C84C]/[0.08]"
         viewBox="0 0 1000 300"
         fill="none"
       >
         <path
-          d="M0 240 Q 200 220 350 160 T 650 120 T 850 60 T 1000 20"
+          d="M0 245 Q 200 220 360 165 T 660 120 T 860 55 T 1000 18"
           stroke="currentColor"
-          strokeWidth="2.5"
-          strokeDasharray="6 6"
+          strokeWidth="2"
+          strokeDasharray="5 6"
         />
         <path
-          d="M0 260 Q 250 210 450 140 T 750 90 T 1000 30"
+          d="M0 265 Q 240 215 440 145 T 760 88 T 1000 28"
           stroke="currentColor"
-          strokeWidth="3"
+          strokeWidth="2.5"
         />
       </svg>
 
-      <Card className="relative z-10 w-full max-w-[27rem] rounded-3xl border border-white/10 bg-[#0B1020]/80 p-3 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:p-5">
-        <CardHeader className="flex flex-col items-center space-y-3 pb-3 text-center">
-          {/* Centered Circular Hey Traders Brand Emblem */}
-          <div className="relative mb-1 flex items-center justify-center">
-            <div className="absolute -inset-2.5 rounded-full bg-gradient-to-tr from-emerald-500/40 via-teal-500/25 to-amber-500/35 blur-md opacity-85" />
-            <div className="relative size-20 rounded-full border-2 border-emerald-500/50 bg-[#070b16] p-1 shadow-2xl shadow-emerald-950 ring-4 ring-emerald-500/15">
+      <div className="relative z-10 grid w-full max-w-[54rem] overflow-hidden rounded-3xl border border-[#F5C84C]/20 bg-[#070B16]/85 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.9),0_0_40px_-15px_rgba(245,200,76,0.18)] backdrop-blur-2xl lg:grid-cols-12">
+        {/* Luminous metallic gold top hairline highlight */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5C84C]/70 to-transparent"
+        />
+
+        {/* ── Left Executive Brand Panel (Desktop) ──────────────────── */}
+        <div className="relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#04070F] p-8 lg:col-span-5 lg:flex">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_26%,rgba(56,189,248,0.16),transparent_52%),radial-gradient(circle_at_50%_46%,rgba(245,200,76,0.14),transparent_58%)]"
+          />
+
+          <div className="relative z-10 flex flex-col items-center text-center">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C84C]/30 bg-[#F5C84C]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C84C]">
+              <ShieldCheck className="size-3" />
+              Command Center
+            </div>
+
+            <div className="relative mt-6 w-full max-w-[250px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/logo.png"
-                alt="Hey Traders"
-                className="size-full rounded-full object-contain"
+                src="/qyntro-logo.png"
+                alt="QYNTRO"
+                className="w-full rounded-2xl object-contain drop-shadow-[0_12px_32px_rgba(245,200,76,0.22)]"
               />
+            </div>
+
+            <h2 className="mt-5 text-xl font-bold tracking-tight text-white">
+              QYNTRO{" "}
+              <span className="bg-gradient-to-r from-[#FFE484] via-[#F5C84C] to-[#D49B27] bg-clip-text text-transparent">
+                Admin Desk
+              </span>
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              Centralized control for risk enforcement, broker hierarchy, live positions, and multi-segment configuration.
+            </p>
+
+            <div className="mt-6 grid w-full grid-cols-1 gap-2.5 text-left">
+              <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+                <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#F5C84C]/15 text-[#F5C84C]">
+                  <Activity className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-white">Real-Time Risk Engine</p>
+                  <p className="text-[11px] text-slate-400">Live MTM, margin-call &amp; stop-out alerts</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+                <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-sky-400/15 text-sky-300">
+                  <Sliders className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-white">Segment &amp; Broker Control</p>
+                  <p className="text-[11px] text-slate-400">Granular brokerage, leverage &amp; P&amp;L sharing</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+                <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-400/15 text-emerald-400">
+                  <Lock className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-white">Audited &amp; Encrypted</p>
+                  <p className="text-[11px] text-slate-400">IP allow-list, API key &amp; full audit trails</p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-rose-400">
-            <ShieldCheck className="size-3.5" />
-            <span>RESTRICTED ACCESS · ADMIN DESK</span>
+          <div className="relative z-10 mt-6 border-t border-white/[0.07] pt-4 text-center text-[11px] text-slate-500">
+            &copy; {new Date().getFullYear()} QYNTRO &middot; Authorized Operators Only
+          </div>
+        </div>
+
+        {/* ── Right Admin Sign-in Form Panel ────────────────────────── */}
+        <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-7 lg:p-10">
+          {/* Mobile Brand Header */}
+          <div className="mb-5 flex flex-col items-center text-center lg:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/qyntro-logo.png"
+              alt="QYNTRO"
+              className="w-full max-w-[200px] rounded-xl object-contain drop-shadow-[0_10px_24px_rgba(245,200,76,0.2)]"
+            />
           </div>
 
-          <div className="space-y-1">
-            <CardTitle className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Hey Traders Admin
-            </CardTitle>
-            <CardDescription className="text-xs text-white/60">
-              Sign in with your administrator credentials
-            </CardDescription>
-          </div>
-        </CardHeader>
+          <div className="text-center lg:text-left">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C84C]/30 bg-[#F5C84C]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#F5C84C]">
+              <ShieldCheck className="size-3.5" />
+              <span>RESTRICTED ACCESS · ADMIN DESK</span>
+            </div>
 
-        <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              QYNTRO Admin
+            </h1>
+            <p className="mt-1 text-xs text-slate-400">
+              Sign in with your administrator email or user code
+            </p>
+          </div>
+
+          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="identifier" className="text-xs font-medium text-white/80">
+              <Label htmlFor="identifier" className="text-xs font-medium text-slate-300">
                 Admin email or user code
               </Label>
-              <Input
-                id="identifier"
-                placeholder="admin@heytraders.live or ADM01"
-                autoComplete="username"
-                className="h-11 rounded-xl border-white/10 bg-white/[0.03] text-white placeholder:text-white/30 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-0"
-                {...form.register("identifier")}
-              />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                <Input
+                  id="identifier"
+                  placeholder="admin@qyntro.in or ADM01"
+                  autoComplete="username"
+                  className="h-12 rounded-xl border-white/10 bg-[#0A1020]/80 pl-10 text-white placeholder:text-slate-500 transition-colors hover:border-white/20 focus-visible:border-[#F5C84C]/60 focus-visible:ring-2 focus-visible:ring-[#F5C84C]/30 focus-visible:ring-offset-0"
+                  {...form.register("identifier")}
+                />
+              </div>
               {form.formState.errors.identifier && (
                 <p className="text-xs text-destructive">{form.formState.errors.identifier.message}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-medium text-white/80">
+              <Label htmlFor="password" className="text-xs font-medium text-slate-300">
                 Password
               </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="current-password"
-                className="h-11 rounded-xl border-white/10 bg-white/[0.03] text-white placeholder:text-white/30 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-0"
-                {...form.register("password")}
-              />
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                <Input
+                  id="password"
+                  type={showPwd ? "text" : "password"}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  className="h-12 rounded-xl border-white/10 bg-[#0A1020]/80 pl-10 pr-11 text-white placeholder:text-slate-500 transition-colors hover:border-white/20 focus-visible:border-[#F5C84C]/60 focus-visible:ring-2 focus-visible:ring-[#F5C84C]/30 focus-visible:ring-offset-0"
+                  {...form.register("password")}
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 transition-colors hover:text-[#F5C84C]"
+                  onClick={() => setShowPwd((v) => !v)}
+                  aria-label={showPwd ? "Hide password" : "Show password"}
+                >
+                  {showPwd ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
               {form.formState.errors.password && (
                 <p className="text-xs text-destructive">{form.formState.errors.password.message}</p>
               )}
@@ -139,14 +233,14 @@ export default function AdminLoginPage() {
 
             <Button
               type="submit"
-              className="h-11 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400"
+              className="mt-2 h-12 w-full rounded-xl bg-gradient-to-r from-[#F9DA74] via-[#EAB634] to-[#C88D16] font-bold text-[#050810] shadow-[0_8px_28px_-6px_rgba(245,200,76,0.45)] transition-all hover:brightness-110 active:scale-[0.99]"
               loading={form.formState.isSubmitting}
             >
-              Sign in {!form.formState.isSubmitting && <ArrowRight className="size-4 ml-1" />}
+              Sign in to Admin Desk {!form.formState.isSubmitting && <ArrowRight className="ml-1.5 size-4" />}
             </Button>
 
-            <div className="rounded-xl border border-white/5 bg-white/[0.02] p-2.5 text-center">
-              <p className="text-[11px] leading-relaxed text-white/50">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-center">
+              <p className="text-[11px] leading-relaxed text-slate-400">
                 Encrypted terminal. IP allow-listing and activity audit logs are enforced server-side.
               </p>
             </div>
@@ -156,16 +250,16 @@ export default function AdminLoginPage() {
           <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-white">Install Hey Traders Admin app</div>
-                <p className="text-[11px] leading-snug text-white/50">
+                <div className="text-xs font-semibold text-white">Install QYNTRO Admin app</div>
+                <p className="text-[11px] leading-snug text-slate-400">
                   One-tap home-screen launcher. Stays signed in like a native app.
                 </p>
               </div>
             </div>
             <InstallPWAButton />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </main>
   );
 }

@@ -56,8 +56,8 @@ export function BrandLogo({ href = "/dashboard", size = "md", iconOnly = false, 
           // Super-admin "MarginWealth" wordmark — ONLY on the platform
           // host. On a tenant's branded domain (or before the host/brand has
           // resolved) we show just the glyph, never MarginWealth.
-          <span className="text-foreground">
-            Hey<span className="text-brand"> Traders</span>
+          <span className="font-display font-bold tracking-[0.05em] text-foreground">
+            QYN<span className="text-brand-400">TRO</span>
           </span>
         ) : null
       )}

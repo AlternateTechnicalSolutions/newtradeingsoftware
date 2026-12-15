@@ -43,6 +43,8 @@ const plexMono = IBM_Plex_Mono({
 
 // Hosts that are the platform itself (not a tenant's branded domain).
 const PLATFORM_METADATA_HOSTS = new Set([
+  "qyntro.in",
+  "www.qyntro.in",
   "heytraders.live",
   "www.heytraders.live",
   "marginwealth.live",
@@ -69,7 +71,7 @@ async function resolveHostBrand(): Promise<{
     PLATFORM_METADATA_HOSTS.has(host) ||
     /\.(vercel|netlify|fly)\.(app|dev)$/.test(host);
   if (platform || !host) {
-    return { platform: true, name: "Hey Traders", logo: null };
+    return { platform: true, name: "QYNTRO", logo: null };
   }
   try {
     const res = await fetch(
@@ -93,13 +95,13 @@ async function resolveHostBrand(): Promise<{
 
 export async function generateMetadata(): Promise<Metadata> {
   const { platform, name, logo } = await resolveHostBrand();
-  const displayName = name || (platform ? "Hey Traders" : "Trading Platform");
+  const displayName = name || (platform ? "QYNTRO" : "Trading Platform");
   const title = platform
-    ? "Hey Traders — Indian Trading Platform"
+    ? "QYNTRO — Global Multi-Asset Trading Platform"
     : `${displayName} — Trading Platform`;
   const description = platform
-    ? "Trade Indian stocks, F&O, commodities, currencies, and crypto with Hey Traders — fast, transparent, dark-themed."
-    : `Trade Indian stocks, F&O, commodities, currencies, and crypto with ${displayName} — fast, transparent, dark-themed.`;
+    ? "Trade Indian stocks, F&O, commodities, forex, and crypto with QYNTRO — fast, transparent, luxury dark-themed trading terminal."
+    : `Trade Indian stocks, F&O, commodities, forex, and crypto with ${displayName} — fast, transparent, dark-themed.`;
   // OG/favicon image: the tenant's uploaded logo on a branded domain, else the
   // platform febicon. Absolute URL required so crawlers can fetch it.
   const image = logo || (platform ? "/febicon.png" : null);

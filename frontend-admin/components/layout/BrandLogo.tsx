@@ -83,8 +83,8 @@ export function BrandLogo({ href = "/dashboard", size = "md", showAdminBadge = t
   const nameBlock = tenantName ? (
     <span className="truncate text-foreground">{tenantName}</span>
   ) : (
-    <span className="truncate text-foreground">
-      Hey<span className="text-brand"> Traders</span>
+    <span className="truncate font-bold tracking-[0.05em] text-foreground">
+      QYN<span className="text-brand-400">TRO</span>
     </span>
   );
 

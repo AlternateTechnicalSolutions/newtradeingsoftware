@@ -45,8 +45,8 @@ p, span, td, th, code, pre, .selectable {
     --muted-foreground: 0 0% 40%;
     --border: 0 0% 90%;
     --input: 0 0% 90%;
-    --ring: 228 69% 55%;
-    --primary: 228 69% 55%;
+    --ring: 41 78% 44%;
+    --primary: 40 80% 42%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 9%;
@@ -64,27 +64,27 @@ p, span, td, th, code, pre, .selectable {
     color-scheme: light;
   }
 
-  /* ── Dark ─────────────────────────────────────────────────────── */
+  /* ── Dark (QYNTRO Obsidian + Metallic Gold) ──────────────────── */
   .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 100%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 63%;
-    --border: 0 0% 16%;
-    --input: 0 0% 16%;
-    --ring: 228 69% 55%;
-    --primary: 228 69% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 16%;
-    --secondary-foreground: 0 0% 100%;
+    --background: 224 65% 3.5%;
+    --foreground: 210 40% 98%;
+    --card: 222 45% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 45% 7%;
+    --popover-foreground: 210 40% 98%;
+    --muted: 222 28% 13%;
+    --muted-foreground: 215 20% 65%;
+    --border: 222 22% 16%;
+    --input: 222 22% 16%;
+    --ring: 44 89% 60%;
+    --primary: 44 89% 60%;
+    --primary-foreground: 224 65% 4%;
+    --secondary: 222 28% 15%;
+    --secondary-foreground: 44 89% 74%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --accent: 0 0% 14%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 222 28% 15%;
+    --accent-foreground: 44 89% 74%;
     --profit: 158 64% 40%;
     --loss: 0 84% 60%;
     --info: 217 91% 60%;
