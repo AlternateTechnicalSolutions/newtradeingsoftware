@@ -20,6 +20,8 @@ import type { NextRequest } from "next/server";
 const HIDE = process.env.HIDE_PUBLIC_SITE === "true";
 
 const FLAGSHIP_HOSTS = new Set([
+  "qyntro.in",
+  "www.qyntro.in",
   "heytraders.live",
   "www.heytraders.live",
   "marginwealth.live",
@@ -30,6 +32,8 @@ const FLAGSHIP_HOSTS = new Set([
 // tenant domain (trade5x.in, marginx.in, …) — those are login portals, so their
 // bare domain opens /login instead of the marketing site.
 const PLATFORM_HOSTS = new Set([
+  "qyntro.in",
+  "www.qyntro.in",
   "heytraders.live",
   "www.heytraders.live",
   "marginwealth.live",
