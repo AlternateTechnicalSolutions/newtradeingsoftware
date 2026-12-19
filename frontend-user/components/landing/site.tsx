@@ -19,72 +19,95 @@ export function SiteHeader({ theme = "light" }: { theme?: "dark" | "light" }) {
   const [open, setOpen] = useState(false);
   const dark = theme === "dark";
 
-  return (
-    <header
-      className={
-        dark
-          ? "sticky top-0 z-50 border-b border-white/[0.08] bg-[#060911]/85 backdrop-blur-xl"
-          : "sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md"
-      }
-    >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-4">
-          <Link href="/" aria-label="QYNTRO home" className="rounded-md">
-            <Wordmark
-              markClassName="size-7"
-              textClassName="text-xl"
-              className={dark ? "text-white" : "text-slate-900"}
-            />
-          </Link>
-          {dark && (
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-numeric text-[10px] font-medium uppercase tracking-wider text-emerald-400 lg:inline-flex">
+  if (dark) {
+    return (
+      <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl border border-white/[0.1] bg-[#060B16]/85 px-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:px-5">
+          <div className="flex items-center gap-3.5">
+            <Link href="/" aria-label="QYNTRO home" className="rounded-md">
+              <Wordmark markClassName="size-7" textClassName="text-xl" className="text-white" />
+            </Link>
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-numeric text-[10px] font-semibold uppercase tracking-wider text-emerald-400 lg:inline-flex">
               <span className="size-1.5 rounded-full bg-emerald-400" />
-              Live Markets
+              NSE · MCX · GLOBAL
             </span>
-          )}
+          </div>
+
+          <nav className="hidden items-center gap-1 md:flex">
+            {NAV.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                className="rounded-full px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/login"
+              className="hidden rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-emerald-400/40 hover:text-white sm:inline-flex"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/register"
+              className="rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2 text-sm font-bold text-[#030712] shadow-lg shadow-emerald-500/20 transition-all hover:brightness-110"
+            >
+              Open account
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-label="Toggle menu"
+              aria-expanded={open}
+              className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden"
+            >
+              {open ? <X className="size-5" /> : <MenuIcon className="size-5" />}
+            </button>
+          </div>
         </div>
 
-        <nav
-          className={
-            dark
-              ? "hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-1 md:flex"
-              : "hidden items-center gap-8 md:flex"
-          }
-        >
+        {open && (
+          <div className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/10 bg-[#080E1B]/95 p-3 shadow-2xl backdrop-blur-xl md:hidden">
+            {[...NAV, { label: "Log in", href: "/login" }].map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+    );
+  }
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" aria-label="QYNTRO home" className="rounded-md">
+          <Wordmark markClassName="size-7" textClassName="text-xl" className="text-slate-900" />
+        </Link>
+
+        <nav className="hidden items-center gap-8 md:flex">
           {NAV.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              className={
-                dark
-                  ? "rounded-full px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
-                  : "text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-              }
-            >
+            <a key={l.label} href={l.href} className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900">
               {l.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/login"
-            className={
-              dark
-                ? "hidden rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:inline-flex"
-                : "hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 sm:inline-flex"
-            }
-          >
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 sm:inline-flex">
             Log in
           </Link>
-          <Link
-            href="/register"
-            className={
-              dark
-                ? "rounded-lg bg-gradient-to-r from-[#F5C84C] via-[#D49B27] to-[#B87D14] px-4 py-2 text-sm font-bold text-[#060911] shadow-lg shadow-brand-500/20 transition-all hover:brightness-110"
-                : "rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-            }
-          >
+          <Link href="/register" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
             Open account
           </Link>
           <button
@@ -92,11 +115,7 @@ export function SiteHeader({ theme = "light" }: { theme?: "dark" | "light" }) {
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className={
-              dark
-                ? "rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden"
-                : "rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
-            }
+            className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
           >
             {open ? <X className="size-5" /> : <MenuIcon className="size-5" />}
           </button>
@@ -104,23 +123,13 @@ export function SiteHeader({ theme = "light" }: { theme?: "dark" | "light" }) {
       </div>
 
       {open && (
-        <div
-          className={
-            dark
-              ? "border-t border-white/10 bg-[#0A0F1C] px-4 py-3 md:hidden"
-              : "border-t border-slate-200 bg-white px-4 py-3 md:hidden"
-          }
-        >
+        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           {[...NAV, { label: "Log in", href: "/login" }].map((l) => (
             <a
               key={l.label}
               href={l.href}
               onClick={() => setOpen(false)}
-              className={
-                dark
-                  ? "block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white"
-                  : "block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              }
+              className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               {l.label}
             </a>
@@ -169,7 +178,7 @@ export function SiteFooter({ theme = "light" }: { theme?: "dark" | "light" }) {
     <footer
       className={
         dark
-          ? "border-t border-white/[0.08] bg-[#050810] text-slate-400"
+          ? "border-t border-white/[0.08] bg-[#02050C] text-slate-400"
           : "border-t border-slate-200 bg-white text-slate-600"
       }
     >
@@ -188,7 +197,7 @@ export function SiteFooter({ theme = "light" }: { theme?: "dark" | "light" }) {
               href="mailto:support@qyntro.in"
               className={
                 dark
-                  ? "mt-4 inline-block text-sm font-semibold text-gold transition-colors hover:text-brand-300"
+                  ? "mt-4 inline-block text-sm font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
                   : "mt-4 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700"
               }
             >
@@ -213,7 +222,7 @@ export function SiteFooter({ theme = "light" }: { theme?: "dark" | "light" }) {
                       href={l.href}
                       className={
                         dark
-                          ? "text-sm text-slate-400 transition-colors hover:text-gold"
+                          ? "text-sm text-slate-400 transition-colors hover:text-emerald-400"
                           : "text-sm text-slate-500 transition-colors hover:text-slate-900"
                       }
                     >
