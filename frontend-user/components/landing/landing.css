@@ -1,13 +1,21 @@
-/* MarginWealth public site — only what Tailwind can't say inline. */
+/* QYNTRO public trading landing — custom animations & surface textures. */
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Faint dot grid behind the hero. */
+/* Precision trading-desk coordinate grid behind the hero. */
+.qt-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Faint dot grid (kept for compatibility). */
 .mw-dots {
-  background-image: radial-gradient(rgb(148 163 184 / 0.35) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgb(148 163 184 / 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* Instrument ticker — the track holds the list twice, so -50% loops seamlessly. */
@@ -16,15 +24,41 @@ html {
     transform: translateX(-50%);
   }
 }
+
 .mw-marquee {
-  animation: mw-marquee 45s linear infinite;
+  animation: mw-marquee 40s linear infinite;
+}
+
+.mw-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle live pulse for terminal status dot. */
+@keyframes qt-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.qt-pulse-ring {
+  animation: qt-pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .mw-marquee {
+  .mw-marquee,
+  .qt-pulse-ring {
     animation: none;
   }
 }

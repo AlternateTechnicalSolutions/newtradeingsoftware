@@ -5,7 +5,6 @@ import {
   BarChart3,
   Bitcoin,
   CandlestickChart,
-  Check,
   Coins,
   Globe,
   Landmark,
@@ -16,11 +15,12 @@ import {
 } from "lucide-react";
 import "@/components/landing/landing.css";
 import { SiteFooter, SiteHeader } from "@/components/landing/site";
+import { TerminalPreview } from "@/components/landing/TerminalPreview";
 
 export default function LandingHome() {
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <SiteHeader />
+    <div className="min-h-screen bg-[#060911] text-slate-100 selection:bg-gold/30 selection:text-white">
+      <SiteHeader theme="dark" />
       <main>
         <Hero />
         <Ticker />
@@ -31,64 +31,68 @@ export default function LandingHome() {
         <Faq />
         <AppCta />
       </main>
-      <SiteFooter />
+      <SiteFooter theme="dark" />
     </div>
   );
 }
 
 /* ── Shared bits ───────────────────────────────────────────────────── */
 
-function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${dark ? "text-gold" : "text-brand-600"}`}>
+    <p className="inline-flex items-center gap-2 font-numeric text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+      <span className="h-px w-5 bg-gradient-to-r from-gold to-transparent" aria-hidden />
       {children}
     </p>
   );
 }
 
 const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition-colors hover:bg-brand-700";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F5C84C] via-[#D49B27] to-[#B87D14] px-6 py-3.5 text-sm font-bold text-[#060911] shadow-[0_10px_30px_-8px_rgba(212,155,39,0.55)] transition-all hover:brightness-110";
 const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-gold/40 hover:bg-white/[0.08]";
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
 
 function Hero() {
   return (
     <section className="relative overflow-hidden">
+      {/* Trading desk coordinate grid & ambient lighting */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_80%_0%,rgba(59,91,219,0.16),transparent_70%)]"
+        className="qt-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_80%_75%_at_50%_20%,black,transparent)]"
       />
       <div
         aria-hidden
-        className="mw-dots pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]"
+        className="pointer-events-none absolute -top-32 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,155,39,0.16),rgba(16,185,129,0.06)_45%,transparent_72%)] blur-2xl"
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-4 pb-24 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-24 pt-12 sm:px-6 lg:grid-cols-[1.02fr_1.08fr] lg:gap-12 lg:pb-28 lg:pt-20">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
-            <span className="size-1.5 rounded-full bg-gold" />
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-gold/25 bg-gold/[0.08] px-3.5 py-1.5 text-xs font-medium text-gold shadow-sm backdrop-blur-md">
+            <span className="relative flex size-2">
+              <span className="qt-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+            </span>
             One account · Six asset classes
           </span>
 
-          <h1 className="text-slate-900 mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-[4.25rem]">
             Trade smart.
             <br />
             Build{" "}
-            <span className="relative isolate whitespace-nowrap text-brand-600">
+            <span className="bg-gradient-to-r from-[#FDE68A] via-[#F5C84C] to-[#D49B27] bg-clip-text text-transparent">
               wealth
-              <span aria-hidden className="absolute inset-x-0 bottom-1 -z-10 h-3 rounded-sm bg-gold/40 sm:bottom-2" />
             </span>
-            .
+            <span className="text-gold">.</span>
           </h1>
 
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
             Indian equity, F&amp;O, commodities, forex, crypto and US stocks — on one fast terminal with up to 500X
             leverage and real-time risk controls.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap gap-3.5">
             <Link href="/register" className={primaryBtn}>
               Open free account <ArrowRight className="size-4" />
             </Link>
@@ -97,16 +101,19 @@ function Hero() {
             </Link>
           </div>
 
-          <dl className="mt-12 grid max-w-lg grid-cols-2 gap-6 border-t border-slate-200 pt-6 sm:grid-cols-4">
+          <dl className="mt-12 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               ["500X", "intraday leverage"],
               ["50x", "delivery leverage"],
               ["₹0", "account opening"],
               ["10 min", "to start trading"],
             ].map(([value, label]) => (
-              <div key={label}>
-                <dt className="font-display text-2xl font-bold">{value}</dt>
-                <dd className="mt-0.5 text-xs text-slate-500">{label}</dd>
+              <div
+                key={label}
+                className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-3 backdrop-blur-sm transition-colors hover:border-gold/30"
+              >
+                <dt className="font-numeric text-xl font-bold text-white sm:text-2xl">{value}</dt>
+                <dd className="mt-0.5 text-[11px] leading-snug text-slate-400">{label}</dd>
               </div>
             ))}
           </dl>
@@ -118,111 +125,50 @@ function Hero() {
   );
 }
 
-const WATCHLIST = [
-  ["NIFTY 50", "24,812.35", "+0.84%"],
-  ["BANKNIFTY", "52,190.10", "+1.12%"],
-  ["RELIANCE", "2,914.20", "-0.36%"],
-  ["GOLD", "72,450.00", "+0.52%"],
-  ["USDINR", "83.94", "-0.08%"],
-  ["BTCUSD", "64,120.50", "+2.41%"],
-];
-
-const CHART_LINE =
-  "M0,96 L20,90 L40,98 L60,82 L80,86 L100,72 L120,77 L140,60 L160,66 L180,52 L200,58 L220,42 L240,47 L260,32 L280,36 L300,20";
-
-/** Illustrative product shot — a static mock of the trading terminal. */
-function TerminalPreview() {
-  return (
-    <div className="relative" aria-label="Preview of the QYNTRO trading terminal" role="img">
-      <div aria-hidden className="absolute -inset-6 rounded-[2rem] bg-gradient-to-tr from-brand-500/25 via-transparent to-gold/25 blur-2xl" />
-
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B1020] text-white shadow-2xl shadow-brand-900/30">
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <div className="flex gap-1.5">
-            <span className="size-2.5 rounded-full bg-white/20" />
-            <span className="size-2.5 rounded-full bg-white/20" />
-            <span className="size-2.5 rounded-full bg-white/20" />
-          </div>
-          <span className="text-[11px] font-medium text-white/50">QYNTRO Terminal</span>
-          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60">Preview</span>
-        </div>
-
-        <div className="grid sm:grid-cols-[1fr_190px]">
-          <div className="border-b border-white/10 p-5 sm:border-b-0 sm:border-r">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs text-white/50">NIFTY 50 · NSE</p>
-                <p className="mt-1 font-numeric text-2xl font-semibold">24,812.35</p>
-              </div>
-              <span className="rounded-md bg-emerald-500/15 px-2 py-1 font-numeric text-xs text-emerald-400">
-                +206.40 (0.84%)
-              </span>
-            </div>
-
-            <svg viewBox="0 0 300 120" preserveAspectRatio="none" className="mt-5 h-36 w-full" aria-hidden>
-              <defs>
-                <linearGradient id="mw-area" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stopColor="#3B5BDB" stopOpacity="0.5" />
-                  <stop offset="1" stopColor="#3B5BDB" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {[30, 60, 90].map((y) => (
-                <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="white" strokeOpacity="0.06" />
-              ))}
-              <path d={`${CHART_LINE} L300,120 L0,120 Z`} fill="url(#mw-area)" />
-              <path d={CHART_LINE} fill="none" stroke="#6E89F7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-            </svg>
-
-            <div className="mt-4 grid grid-cols-2 gap-2 text-center text-sm font-semibold">
-              <span className="rounded-lg bg-emerald-500 py-2">Buy</span>
-              <span className="rounded-lg bg-red-500 py-2">Sell</span>
-            </div>
-          </div>
-
-          <ul className="divide-y divide-white/5 text-xs">
-            {WATCHLIST.map(([symbol, price, change]) => (
-              <li key={symbol} className="flex items-center justify-between px-4 py-3">
-                <span className="font-medium text-white/80">{symbol}</span>
-                <span className="text-right font-numeric">
-                  <span className="block text-white">{price}</span>
-                  <span className={change.startsWith("-") ? "text-red-400" : "text-emerald-400"}>{change}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="absolute -bottom-7 -left-3 hidden items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-xl sm:flex">
-        <span className="grid size-9 place-items-center rounded-full bg-emerald-50 text-emerald-600">
-          <Check className="size-4" />
-        </span>
-        <div>
-          <p className="text-sm font-semibold">Order executed</p>
-          <p className="font-numeric text-xs text-slate-500">BUY 50 RELIANCE @ 2,914.20</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ── Instrument ticker ─────────────────────────────────────────────── */
 
-const INSTRUMENTS = [
-  "NIFTY 50", "SENSEX", "BANKNIFTY", "RELIANCE", "HDFCBANK", "TCS", "INFY", "GOLD", "SILVER",
-  "CRUDEOIL", "USDINR", "EURUSD", "GBPUSD", "BTCUSD", "ETHUSD", "AAPL", "TSLA", "NVDA",
+const INSTRUMENTS: { symbol: string; up: boolean }[] = [
+  { symbol: "NIFTY 50", up: true },
+  { symbol: "SENSEX", up: true },
+  { symbol: "BANKNIFTY", up: true },
+  { symbol: "RELIANCE", up: false },
+  { symbol: "HDFCBANK", up: true },
+  { symbol: "TCS", up: true },
+  { symbol: "INFY", up: false },
+  { symbol: "GOLD", up: true },
+  { symbol: "SILVER", up: true },
+  { symbol: "CRUDEOIL", up: false },
+  { symbol: "USDINR", up: false },
+  { symbol: "EURUSD", up: true },
+  { symbol: "GBPUSD", up: true },
+  { symbol: "BTCUSD", up: true },
+  { symbol: "ETHUSD", up: true },
+  { symbol: "AAPL", up: true },
+  { symbol: "TSLA", up: false },
+  { symbol: "NVDA", up: true },
 ];
 
 function Ticker() {
   return (
-    <div className="overflow-hidden border-y border-slate-200 bg-slate-50 py-4">
+    <div className="relative overflow-hidden border-y border-white/[0.08] bg-[#090E1A] py-3.5">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#090E1A] to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#090E1A] to-transparent"
+      />
       <div className="mw-marquee flex w-max">
         {[0, 1].map((copy) => (
           <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
-            {INSTRUMENTS.map((s) => (
-              <li key={s} className="flex items-center gap-3 px-6 font-numeric text-sm font-medium text-slate-500">
-                <span className="size-1 rounded-full bg-gold" />
-                {s}
+            {INSTRUMENTS.map(({ symbol, up }) => (
+              <li
+                key={symbol}
+                className="flex items-center gap-2.5 border-r border-white/[0.06] px-6 font-numeric text-xs font-medium tracking-wide text-slate-300"
+              >
+                <span className={`size-1.5 rounded-full ${up ? "bg-emerald-400" : "bg-rose-400"}`} />
+                {symbol}
               </li>
             ))}
           </ul>
@@ -249,23 +195,34 @@ function Markets() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <Eyebrow>Markets</Eyebrow>
-          <h2 className="text-slate-900 mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+          <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
             One account. Every market that matters.
           </h2>
-          <p className="mt-4 text-lg text-slate-600">
+          <p className="mt-4 text-lg text-slate-400">
             Move between Indian and global markets without juggling brokers, apps or wallets.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map(({ icon: Icon, title, desc, tags }) => (
-            <div key={title} className="group bg-white p-8 transition-colors hover:bg-slate-50">
-              <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
-                <Icon className="size-5" />
-              </span>
-              <h3 className="text-slate-900 mt-6 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
-              <p className="mt-5 font-numeric text-xs text-slate-400">{tags}</p>
+            <div
+              key={title}
+              className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B101D] p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-[#0E1526]"
+            >
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
+              />
+              <div className="flex items-center justify-between">
+                <span className="grid size-11 place-items-center rounded-xl border border-gold/25 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-[#060911]">
+                  <Icon className="size-5" />
+                </span>
+                <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-numeric text-[11px] text-slate-400 group-hover:border-gold/25 group-hover:text-gold">
+                  {tags}
+                </span>
+              </div>
+              <h3 className="mt-6 font-display text-xl font-semibold text-white">{title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-400">{desc}</p>
             </div>
           ))}
         </div>
@@ -274,7 +231,7 @@ function Markets() {
   );
 }
 
-/* ── Platform (dark band) ──────────────────────────────────────────── */
+/* ── Platform ──────────────────────────────────────────────────────── */
 
 const FEATURES: { icon: LucideIcon; title: string; desc: string }[] = [
   { icon: Zap, title: "Instant execution", desc: "Market orders fill the moment you place them; limit and stop orders trigger automatically." },
@@ -292,19 +249,31 @@ const STATS = [
 
 function Platform() {
   return (
-    <section id="platform" className="scroll-mt-16 bg-[#0B1020] py-24 text-white sm:py-28">
-      <div className="mx-auto grid max-w-6xl gap-16 px-4 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+    <section
+      id="platform"
+      className="relative scroll-mt-16 overflow-hidden border-y border-white/[0.08] bg-[#080D18] py-24 sm:py-28"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-0 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-gold/[0.07] blur-3xl"
+      />
+      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:items-center">
         <div>
-          <Eyebrow dark>Platform</Eyebrow>
-          <h2 className="text-white mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+          <Eyebrow>Platform</Eyebrow>
+          <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Built for traders who move fast.
           </h2>
-          <div className="mt-12 grid gap-10 sm:grid-cols-2">
+          <div className="mt-12 grid gap-6 sm:grid-cols-2">
             {FEATURES.map(({ icon: Icon, title, desc }) => (
-              <div key={title}>
-                <Icon className="size-6 text-gold" />
-                <h3 className="text-white mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/60">{desc}</p>
+              <div
+                key={title}
+                className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6 transition-colors hover:border-white/15 hover:bg-white/[0.04]"
+              >
+                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold">
+                  <Icon className="size-5" />
+                </span>
+                <h3 className="mt-4 font-display text-base font-semibold text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{desc}</p>
               </div>
             ))}
           </div>
@@ -312,9 +281,18 @@ function Platform() {
 
         <dl className="grid grid-cols-2 gap-4">
           {STATS.map(([value, label]) => (
-            <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-              <dt className="font-display text-4xl font-bold">{value}</dt>
-              <dd className="mt-2 text-sm text-white/55">{label}</dd>
+            <div
+              key={label}
+              className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#0E1629] to-[#090F1E] p-6 shadow-xl"
+            >
+              <div
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+              />
+              <dt className="bg-gradient-to-r from-white to-slate-300 bg-clip-text font-numeric text-3xl font-bold text-transparent sm:text-4xl">
+                {value}
+              </dt>
+              <dd className="mt-2 text-sm text-slate-400">{label}</dd>
             </div>
           ))}
         </dl>
@@ -327,7 +305,13 @@ function Platform() {
 
 const PLANS = [
   { label: "Account opening", price: "₹0", note: "Free, fully digital KYC. No paperwork.", featured: false },
-  { label: "Intraday leverage", price: "500X", unit: "& 50x delivery", note: "Up to 500X intraday leverage and 50x delivery leverage across segments.", featured: true },
+  {
+    label: "Intraday leverage",
+    price: "500X",
+    unit: "& 50x delivery",
+    note: "Up to 500X intraday leverage and 50x delivery leverage across segments.",
+    featured: true,
+  },
   { label: "Demo account", price: "₹50L", unit: "virtual", note: "Practise risk-free before you go live.", featured: false },
 ];
 
@@ -337,30 +321,46 @@ function Pricing() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Pricing</Eyebrow>
-          <h2 className="text-slate-900 mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Simple, honest pricing.</h2>
-          <p className="mt-4 text-lg text-slate-600">No platform fees, no inactivity fees, no surprises.</p>
+          <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            Simple, honest pricing.
+          </h2>
+          <p className="mt-4 text-lg text-slate-400">No platform fees, no inactivity fees, no surprises.</p>
         </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
           {PLANS.map((p) => (
             <div
               key={p.label}
               className={
                 p.featured
-                  ? "rounded-2xl bg-brand-600 p-8 text-white shadow-xl shadow-brand-600/25"
-                  : "rounded-2xl border border-slate-200 p-8"
+                  ? "relative overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-b from-[#171B2B] via-[#111524] to-[#0A0E1A] p-8 text-white shadow-[0_20px_60px_-15px_rgba(212,155,39,0.28)]"
+                  : "rounded-2xl border border-white/[0.08] bg-[#0B101D] p-8 text-white transition-colors hover:border-white/20"
               }
             >
-              <p className={`text-sm font-medium ${p.featured ? "text-white/75" : "text-slate-500"}`}>{p.label}</p>
-              <p className="mt-4 flex items-baseline gap-1.5">
-                <span className="font-display text-5xl font-bold tracking-tight">{p.price}</span>
-                {p.unit && <span className={`text-sm ${p.featured ? "text-white/75" : "text-slate-500"}`}>{p.unit}</span>}
+              {p.featured && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#B87D14] via-[#F5C84C] to-[#B87D14]"
+                />
+              )}
+              <p className={`text-sm font-medium ${p.featured ? "text-gold" : "text-slate-400"}`}>{p.label}</p>
+              <p className="mt-4 flex items-baseline gap-2">
+                <span
+                  className={`font-numeric text-5xl font-bold tracking-tight ${
+                    p.featured
+                      ? "bg-gradient-to-r from-[#FDE68A] via-[#F5C84C] to-[#D49B27] bg-clip-text text-transparent"
+                      : "text-white"
+                  }`}
+                >
+                  {p.price}
+                </span>
+                {p.unit && <span className={`text-sm ${p.featured ? "text-slate-300" : "text-slate-400"}`}>{p.unit}</span>}
               </p>
-              <p className={`mt-4 text-sm leading-relaxed ${p.featured ? "text-white/85" : "text-slate-600"}`}>{p.note}</p>
+              <p className="mt-4 text-sm leading-relaxed text-slate-300">{p.note}</p>
             </div>
           ))}
         </div>
-        <p className="mt-6 text-center text-xs text-slate-500">
+        <p className="mt-8 text-center text-xs text-slate-500">
           Statutory charges (STT, exchange fees, GST, stamp duty) apply as per regulations and are shown on every contract note.
         </p>
       </div>
@@ -378,24 +378,34 @@ const STEPS = [
 
 function Steps() {
   return (
-    <section className="border-y border-slate-200 bg-slate-50 py-24 sm:py-28">
+    <section className="border-y border-white/[0.08] bg-[#080D18] py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Eyebrow>Get started</Eyebrow>
-            <h2 className="text-slate-900 mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Live in three steps.</h2>
+            <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              Live in three steps.
+            </h2>
           </div>
           <Link href="/register" className={`${primaryBtn} self-start md:self-auto`}>
             Open free account <ArrowRight className="size-4" />
           </Link>
         </div>
 
-        <ol className="mt-14 grid gap-8 md:grid-cols-3">
+        <ol className="mt-14 grid gap-6 md:grid-cols-3">
           {STEPS.map(([title, desc], i) => (
-            <li key={title} className="border-t-2 border-slate-900 pt-6">
-              <span className="font-numeric text-sm text-brand-600">0{i + 1}</span>
-              <h3 className="text-slate-900 mt-3 text-xl font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+            <li
+              key={title}
+              className="relative rounded-2xl border border-white/[0.08] bg-[#0C1222] p-7 transition-colors hover:border-gold/35"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 font-numeric text-sm font-bold text-gold">
+                  0{i + 1}
+                </span>
+                <span className="h-px flex-1 ml-4 bg-gradient-to-r from-white/15 to-transparent" aria-hidden />
+              </div>
+              <h3 className="mt-6 font-display text-xl font-semibold text-white">{title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-400">{desc}</p>
             </li>
           ))}
         </ol>
@@ -421,26 +431,29 @@ function Faq() {
       <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
         <div>
           <Eyebrow>FAQ</Eyebrow>
-          <h2 className="text-slate-900 mt-3 font-display text-4xl font-bold tracking-tight">Questions, answered.</h2>
-          <p className="mt-4 text-slate-600">
+          <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white">Questions, answered.</h2>
+          <p className="mt-4 text-slate-400">
             Can&apos;t find what you need? Write to{" "}
-            <a href="mailto:support@qyntro.in" className="font-semibold text-brand-600 hover:text-brand-700">
+            <a href="mailto:support@qyntro.in" className="font-semibold text-gold transition-colors hover:text-brand-300">
               support@qyntro.in
             </a>
             .
           </p>
         </div>
 
-        <div className="divide-y divide-slate-200 border-y border-slate-200">
+        <div className="space-y-3">
           {FAQS.map(([q, a]) => (
-            <details key={q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-medium [&::-webkit-details-marker]:hidden">
+            <details
+              key={q}
+              className="group rounded-xl border border-white/[0.08] bg-[#0B101D] px-5 py-4 transition-colors open:border-gold/35 open:bg-[#0E1526]"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-medium text-white [&::-webkit-details-marker]:hidden">
                 {q}
-                <span className="grid size-7 shrink-0 place-items-center rounded-full border border-slate-300 text-slate-500 transition-transform group-open:rotate-45">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-slate-300 transition-all group-open:rotate-45 group-open:border-gold/40 group-open:text-gold">
                   +
                 </span>
               </summary>
-              <p className="mt-3 pr-12 text-sm leading-relaxed text-slate-600">{a}</p>
+              <p className="mt-3 pr-10 text-sm leading-relaxed text-slate-400">{a}</p>
             </details>
           ))}
         </div>
@@ -454,32 +467,36 @@ function Faq() {
 function AppCta() {
   return (
     <section className="px-4 pb-24 sm:px-6">
-      <div className="mx-auto grid max-w-6xl overflow-hidden rounded-3xl bg-[#0B1020] text-white lg:grid-cols-2">
-        <div className="p-10 sm:p-14">
-          <Eyebrow dark>Start today</Eyebrow>
-          <h2 className="text-white mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+      <div className="relative mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-br from-[#0F172A] via-[#0B101D] to-[#060911] text-white shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)] lg:grid-cols-2">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-gold/15 blur-3xl"
+        />
+        <div className="relative p-10 sm:p-14">
+          <Eyebrow>Start today</Eyebrow>
+          <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Your markets, in your pocket.
           </h2>
-          <p className="mt-4 max-w-md text-white/65">
+          <p className="mt-4 max-w-md text-slate-300">
             Open an account in minutes and trade from the web or the QYNTRO app.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3.5 text-sm font-semibold text-[#0B1020] transition-opacity hover:opacity-90"
-            >
+          <div className="mt-9 flex flex-wrap gap-3.5">
+            <Link href="/register" className={primaryBtn}>
               Open free account <ArrowRight className="size-4" />
             </Link>
-            <Link
-              href="/download"
-              className="inline-flex items-center rounded-xl border border-white/20 px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-white/5"
-            >
+            <Link href="/download" className={secondaryBtn}>
               Download the app
             </Link>
           </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/image1.png" alt="The QYNTRO app on a phone" className="h-72 w-full object-cover lg:h-full" />
+        <div className="relative">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-24 bg-gradient-to-r from-[#0B101D] to-transparent lg:block"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/image1.png" alt="The QYNTRO app on a phone" className="h-72 w-full object-cover lg:h-full" />
+        </div>
       </div>
     </section>
   );

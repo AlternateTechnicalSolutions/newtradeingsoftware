@@ -15,28 +15,76 @@ const NAV = [
   { label: "FAQ", href: "/#faq" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ theme = "light" }: { theme?: "dark" | "light" }) {
   const [open, setOpen] = useState(false);
-  return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" aria-label="QYNTRO home" className="rounded-md">
-          <Wordmark markClassName="size-7" textClassName="text-xl" className="text-slate-900" />
-        </Link>
+  const dark = theme === "dark";
 
-        <nav className="hidden items-center gap-8 md:flex">
+  return (
+    <header
+      className={
+        dark
+          ? "sticky top-0 z-50 border-b border-white/[0.08] bg-[#060911]/85 backdrop-blur-xl"
+          : "sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md"
+      }
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-4">
+          <Link href="/" aria-label="QYNTRO home" className="rounded-md">
+            <Wordmark
+              markClassName="size-7"
+              textClassName="text-xl"
+              className={dark ? "text-white" : "text-slate-900"}
+            />
+          </Link>
+          {dark && (
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-numeric text-[10px] font-medium uppercase tracking-wider text-emerald-400 lg:inline-flex">
+              <span className="size-1.5 rounded-full bg-emerald-400" />
+              Live Markets
+            </span>
+          )}
+        </div>
+
+        <nav
+          className={
+            dark
+              ? "hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-1 md:flex"
+              : "hidden items-center gap-8 md:flex"
+          }
+        >
           {NAV.map((l) => (
-            <a key={l.label} href={l.href} className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900">
+            <a
+              key={l.label}
+              href={l.href}
+              className={
+                dark
+                  ? "rounded-full px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                  : "text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+              }
+            >
               {l.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 sm:inline-flex">
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/login"
+            className={
+              dark
+                ? "hidden rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:inline-flex"
+                : "hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 sm:inline-flex"
+            }
+          >
             Log in
           </Link>
-          <Link href="/register" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
+          <Link
+            href="/register"
+            className={
+              dark
+                ? "rounded-lg bg-gradient-to-r from-[#F5C84C] via-[#D49B27] to-[#B87D14] px-4 py-2 text-sm font-bold text-[#060911] shadow-lg shadow-brand-500/20 transition-all hover:brightness-110"
+                : "rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            }
+          >
             Open account
           </Link>
           <button
@@ -44,7 +92,11 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+            className={
+              dark
+                ? "rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden"
+                : "rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+            }
           >
             {open ? <X className="size-5" /> : <MenuIcon className="size-5" />}
           </button>
@@ -52,13 +104,23 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div
+          className={
+            dark
+              ? "border-t border-white/10 bg-[#0A0F1C] px-4 py-3 md:hidden"
+              : "border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+          }
+        >
           {[...NAV, { label: "Log in", href: "/login" }].map((l) => (
             <a
               key={l.label}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className={
+                dark
+                  ? "block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white"
+                  : "block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              }
             >
               {l.label}
             </a>
@@ -100,27 +162,61 @@ const FOOTER_COLS = [
   },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ theme = "light" }: { theme?: "dark" | "light" }) {
+  const dark = theme === "dark";
+
   return (
-    <footer className="border-t border-slate-200 bg-white text-slate-600">
+    <footer
+      className={
+        dark
+          ? "border-t border-white/[0.08] bg-[#050810] text-slate-400"
+          : "border-t border-slate-200 bg-white text-slate-600"
+      }
+    >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <Wordmark markClassName="size-7" textClassName="text-xl" className="text-slate-900" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
+            <Wordmark
+              markClassName="size-7"
+              textClassName="text-xl"
+              className={dark ? "text-white" : "text-slate-900"}
+            />
+            <p className={dark ? "mt-4 max-w-xs text-sm leading-relaxed text-slate-400" : "mt-4 max-w-xs text-sm leading-relaxed text-slate-500"}>
               One account for Indian and global markets — equity, F&amp;O, commodities, forex, crypto and US stocks.
             </p>
-            <a href="mailto:support@qyntro.in" className="mt-4 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">
+            <a
+              href="mailto:support@qyntro.in"
+              className={
+                dark
+                  ? "mt-4 inline-block text-sm font-semibold text-gold transition-colors hover:text-brand-300"
+                  : "mt-4 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700"
+              }
+            >
               support@qyntro.in
             </a>
           </div>
           {FOOTER_COLS.map((col) => (
             <div key={col.title}>
-              <p className="text-xs font-semibold uppercase tracking-widest text-slate-900">{col.title}</p>
+              <p
+                className={
+                  dark
+                    ? "text-xs font-semibold uppercase tracking-widest text-slate-200"
+                    : "text-xs font-semibold uppercase tracking-widest text-slate-900"
+                }
+              >
+                {col.title}
+              </p>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="text-sm text-slate-500 transition-colors hover:text-slate-900">
+                    <Link
+                      href={l.href}
+                      className={
+                        dark
+                          ? "text-sm text-slate-400 transition-colors hover:text-gold"
+                          : "text-sm text-slate-500 transition-colors hover:text-slate-900"
+                      }
+                    >
                       {l.label}
                     </Link>
                   </li>
@@ -131,14 +227,21 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12">
-          <TradingViewLegalNotice />
+          <TradingViewLegalNotice dark={dark} />
         </div>
         <p className="text-xs leading-relaxed text-slate-500">
-          <strong className="text-slate-700">Risk disclaimer:</strong> Trading in financial instruments involves
-          significant risk of loss and is not suitable for all investors. Past performance is not indicative of future
-          results. Make sure you understand the risks involved and seek independent advice if necessary.
+          <strong className={dark ? "text-slate-300" : "text-slate-700"}>Risk disclaimer:</strong> Trading in financial
+          instruments involves significant risk of loss and is not suitable for all investors. Past performance is not
+          indicative of future results. Make sure you understand the risks involved and seek independent advice if
+          necessary.
         </p>
-        <div className="mt-8 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:justify-between">
+        <div
+          className={
+            dark
+              ? "mt-8 flex flex-col gap-2 border-t border-white/[0.08] pt-6 text-xs text-slate-500 sm:flex-row sm:justify-between"
+              : "mt-8 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:justify-between"
+          }
+        >
           <p>© {new Date().getFullYear()} QYNTRO. All rights reserved.</p>
           <p>Built for Indian traders.</p>
         </div>
