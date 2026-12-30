@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import re
+import uuid
+from pathlib import Path
 from typing import Any
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.api.v1.admin._owner import build_owner_map, owner_fields
 from app.core.dependencies import (
@@ -947,6 +949,43 @@ async def _invalidate_company_banks_cache(
     else:
         suffix = "default"
     await cache_delete_pattern(f"wallet:company-banks:{suffix}")
+
+
+_QR_UPLOAD_ROOT = Path("uploads") / "bank_qr"
+_QR_ALLOWED_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+_QR_MAX_BYTES = 5 * 1024 * 1024
+
+
+@router.post("/bank-accounts/upload-qr", response_model=APIResponse[dict])
+async def upload_bank_qr(
+    admin: CurrentAdmin,
+    file: UploadFile = File(...),
+    _: None = Depends(require_perm("banks", "write")),
+):
+    """Upload a payment QR code image for a broker/admin bank account."""
+    ext = (Path(file.filename or "").suffix or "").lower()
+    if ext not in _QR_ALLOWED_EXTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type. Allowed: {sorted(_QR_ALLOWED_EXTS)}",
+        )
+    contents = await file.read()
+    if len(contents) > _QR_MAX_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File too large (max {_QR_MAX_BYTES // (1024 * 1024)} MB)",
+        )
+    if len(contents) == 0:
+        raise HTTPException(status_code=400, detail="Empty file")
+
+    owner_dir = _QR_UPLOAD_ROOT / str(admin.id)
+    owner_dir.mkdir(parents=True, exist_ok=True)
+    fname = f"{uuid.uuid4().hex}{ext}"
+    out_path = owner_dir / fname
+    await asyncio.to_thread(out_path.write_bytes, contents)
+
+    url = f"/uploads/bank_qr/{admin.id}/{fname}"
+    return APIResponse(data={"url": url, "size": len(contents)})
 
 
 @router.get("/bank-accounts", response_model=APIResponse[list])

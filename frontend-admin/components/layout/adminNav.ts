@@ -45,6 +45,7 @@ export type AdminNavItem = {
   label: string;
   icon: LucideIcon;
   perm?: PermissionKey;
+  anyPerms?: PermissionKey[];
   brokerPerm?: PermissionKey;
   brokerLabel?: string;
   superOnly?: boolean;
@@ -79,7 +80,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     title: "Payments",
     items: [
-      { href: "/payments", label: "Payments", icon: Banknote, perm: "deposits" },
+      { href: "/payments", label: "Payments", icon: Banknote, perm: "deposits", anyPerms: ["deposits", "withdrawals", "banks"] },
       { href: "/management/bonuses", label: "Bonuses", icon: Gift, perm: "bonuses" },
     ],
   },
@@ -189,6 +190,9 @@ export function filterAdminNav(
       if (it.superOrAdmin) return isSuperAdmin(admin) || admin?.role === "ADMIN";
       if (it.adminTierOnly) return admin?.role === "ADMIN";
       if (it.superOnly) return isSuperAdmin(admin);
+      if (it.anyPerms?.length) {
+        return it.anyPerms.some((p) => canSee(admin, p));
+      }
       if (it.perm) {
         const effective =
           admin?.role === "BROKER" && it.brokerPerm ? it.brokerPerm : it.perm;

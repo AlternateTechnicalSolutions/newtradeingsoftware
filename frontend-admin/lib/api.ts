@@ -484,6 +484,15 @@ export const PayinOutAPI = {
   createBank: (body: any) => unwrap<any>(api.post("/admin/bank-accounts", body)),
   updateBank: (id: string, body: any) => unwrap<any>(api.put(`/admin/bank-accounts/${id}`, body)),
   deleteBank: (id: string) => unwrap<any>(api.delete(`/admin/bank-accounts/${id}`)),
+  uploadBankQr: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return unwrap<{ url: string; size: number }>(
+      api.post("/admin/bank-accounts/upload-qr", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      }),
+    );
+  },
   // Tier-aware: returns the caller's OWN tier override (sparse) plus the
   // fully-resolved effective values + per-field source labels. See the
   // backend `GET /admin/wd-rules` docstring for the response shape.

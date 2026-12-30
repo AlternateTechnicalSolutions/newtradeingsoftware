@@ -3,6 +3,10 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/common/PageHeader";
+import { DepositsPanel } from "@/components/admin/payments/DepositsPanel";
+import { WithdrawalsPanel } from "@/components/admin/payments/WithdrawalsPanel";
+import { BankAccountsPanel } from "@/components/admin/payments/BankAccountsPanel";
+import { WdRulesPanel } from "@/components/admin/payments/WdRulesPanel";
 import { RejectedPanel } from "@/components/admin/payments/RejectedPanel";
 import { HistoryPanel } from "@/components/admin/payments/HistoryPanel";
 import { SettlementRequestsPanel } from "@/components/admin/payments/SettlementRequestsPanel";
@@ -10,11 +14,7 @@ import { cn } from "@/lib/utils";
 import { useAdminAuthStore } from "@/stores/authStore";
 import { canSee, type PermissionKey } from "@/lib/permissions";
 
-// Deposits, Gateway Payments, Withdrawals, Bank Accounts and Rules tabs are
-// gone (operator, 10 Dec): users no longer request deposits / withdrawals —
-// the admin does every one with Add Fund / Deduct Fund on the user. Old
-// requests, pending ones included, stay visible read-only under History.
-type Tab = "settlements" | "history" | "rejected";
+type Tab = "deposits" | "withdrawals" | "banks" | "rules" | "settlements" | "history" | "rejected";
 
 type TabDef = {
   id: Tab;
@@ -25,13 +25,46 @@ type TabDef = {
 };
 
 const TABS: TabDef[] = [
-  // Settlement Requests — queued automatically when an `auto_settlement
-  // = false` user's wallet goes negative. Admin approval is what
-  // floors the wallet to 0 and books the shortfall into
-  // settlement_outstanding (the auto-mode flow lives in wallet_service).
-  { id: "settlements", label: "Settlement Requests", description: "Pending settlements from auto-OFF users awaiting admin approval. Approve floors the balance to ₹0 and books the shortfall.", perm: "deposits" },
-  { id: "history", label: "History", description: "Every past deposit and withdrawal request across all users — filterable by type, status, user or UTR. New deposits / withdrawals are done with Add Fund / Deduct Fund on the user." },
-  { id: "rejected", label: "Rejected", description: "Read-only history of all rejected deposits and withdrawals with the reason given." },
+  {
+    id: "deposits",
+    label: "Deposits",
+    description: "Client deposit requests with UTR & payment screenshots. Approve to credit the client's wallet.",
+    perm: "deposits",
+  },
+  {
+    id: "withdrawals",
+    label: "Withdrawals",
+    description: "Client withdrawal requests with destination bank/UPI details. Approve once paid out.",
+    perm: "withdrawals",
+  },
+  {
+    id: "banks",
+    label: "Bank Accounts & QR",
+    description: "Upload your bank details and payment QR code so your clients can deposit directly to you.",
+    perm: "banks",
+  },
+  {
+    id: "rules",
+    label: "Rules",
+    description: "Configure minimum/maximum amounts, daily limits, and allowed time windows for deposits and withdrawals.",
+    perm: "deposits",
+  },
+  {
+    id: "settlements",
+    label: "Settlement Requests",
+    description: "Pending settlements from auto-OFF users awaiting admin approval. Approve floors the balance to ₹0 and books the shortfall.",
+    perm: "deposits",
+  },
+  {
+    id: "history",
+    label: "History",
+    description: "Every past deposit and withdrawal request across all users — filterable by type, status, user or UTR.",
+  },
+  {
+    id: "rejected",
+    label: "Rejected",
+    description: "Read-only history of all rejected deposits and withdrawals with the reason given.",
+  },
 ];
 
 export default function PaymentsPage() {
@@ -50,7 +83,7 @@ export default function PaymentsPage() {
   if (!meta) {
     return (
       <div className="rounded-md border border-border bg-card p-6 text-sm text-muted-foreground">
-        You don't have permission to view any Payments section.
+        You don&apos;t have permission to view any Payments section.
       </div>
     );
   }
@@ -70,7 +103,7 @@ export default function PaymentsPage() {
                 "whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors",
                 tab === t.id
                   ? "bg-primary/15 text-primary"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               {t.label}
@@ -79,6 +112,10 @@ export default function PaymentsPage() {
         </div>
       </div>
 
+      {meta.id === "deposits" && <DepositsPanel />}
+      {meta.id === "withdrawals" && <WithdrawalsPanel />}
+      {meta.id === "banks" && <BankAccountsPanel />}
+      {meta.id === "rules" && <WdRulesPanel />}
       {meta.id === "settlements" && <SettlementRequestsPanel />}
       {meta.id === "history" && <HistoryPanel />}
       {meta.id === "rejected" && <RejectedPanel />}

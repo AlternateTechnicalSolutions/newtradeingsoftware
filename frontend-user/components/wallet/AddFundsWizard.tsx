@@ -174,6 +174,9 @@ export function AddFundsWizard({
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [amtStr, setAmtStr] = useState("");
   const [screenshotUrl, setScreenshotUrl] = useState("");
+  const [paymentMode, setPaymentMode] = useState("UPI");
+  const [utrNumber, setUtrNumber] = useState("");
+  const [userRemark, setUserRemark] = useState("");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // Stable idempotency key for this deposit — reused on retry, cleared after
@@ -235,6 +238,9 @@ export function AddFundsWizard({
       setStep(1);
       setAmtStr("");
       setScreenshotUrl("");
+      setPaymentMode("UPI");
+      setUtrNumber("");
+      setUserRemark("");
       setSelectedBankId(null);
       setGwOrder(null);
       setGwUtr("");
@@ -377,7 +383,9 @@ export function AddFundsWizard({
     try {
       await WalletAPI.createDeposit({
         amount,
-        payment_mode: "UPI",
+        payment_mode: paymentMode,
+        utr_number: utrNumber.trim() || undefined,
+        user_remark: userRemark.trim() || undefined,
         screenshot_url: screenshotUrl,
         bank_account_id: bank.id,
         idempotency_key: idemRef.current,
@@ -893,14 +901,52 @@ export function AddFundsWizard({
           </div>
         )}
 
-        {/* ─────────────── STEP 4: Upload screenshot + Submit ─────────────── */}
+        {/* ─────────────── STEP 4: Transaction details + Upload screenshot + Submit ─────────────── */}
         {step === 4 && (
           <div className="flex flex-1 flex-col">
             <Header onBack={() => setStep(3)} />
             <div className="flex flex-1 flex-col px-5 pt-4">
               <Stepper active="upload" />
 
-              <div className="mb-2 text-sm font-semibold text-muted-foreground">Transaction screenshot</div>
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-muted-foreground">Payment mode</label>
+                    <select
+                      value={paymentMode}
+                      onChange={(e) => setPaymentMode(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-border bg-muted/20 px-3 text-sm outline-none focus:border-primary"
+                    >
+                      <option value="UPI">UPI</option>
+                      <option value="IMPS">IMPS</option>
+                      <option value="NEFT">NEFT</option>
+                      <option value="RTGS">RTGS</option>
+                      <option value="BANK_TRANSFER">Bank Transfer</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-muted-foreground">UTR / Transaction ID</label>
+                    <input
+                      value={utrNumber}
+                      onChange={(e) => setUtrNumber(e.target.value)}
+                      placeholder="12-digit UTR / Ref No."
+                      className="h-10 w-full rounded-lg border border-border bg-muted/20 px-3 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-muted-foreground">Remarks (optional)</label>
+                  <input
+                    value={userRemark}
+                    onChange={(e) => setUserRemark(e.target.value)}
+                    placeholder="Any note for your broker / admin"
+                    className="h-10 w-full rounded-lg border border-border bg-muted/20 px-3 text-sm outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <div className="mb-2 mt-4 text-sm font-semibold text-muted-foreground">Transaction screenshot *</div>
               <input
                 ref={fileRef}
                 type="file"

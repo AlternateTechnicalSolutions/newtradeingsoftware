@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { UpiQR, buildUpiUri } from "@/components/common/UpiQR";
 import { WdRulesBanner } from "@/components/common/WdRulesBanner";
+import { AddFundsWizard } from "@/components/wallet/AddFundsWizard";
 import { BonusCard } from "@/components/wallet/BonusCard";
 import { cn, formatINR, pnlColor } from "@/lib/utils";
 import {
@@ -111,9 +112,11 @@ export default function WalletPage() {
     queryFn: () => WalletAPI.myWithdrawals(),
     refetchInterval: 5000,
   });
-  // Not fetched: funds go through the admin (Add Fund / Deduct Fund), so the
-  // company bank details aren't sent to the user's browser at all.
-  const { data: companyBanks } = useQuery({ queryKey: ["company-banks"], queryFn: () => WalletAPI.companyBanks(), enabled: false });
+  // Fetch the user's related broker / admin bank accounts + uploaded QR codes.
+  const { data: companyBanks } = useQuery({
+    queryKey: ["company-banks"],
+    queryFn: () => WalletAPI.companyBanks(),
+  });
   const { data: myBanks } = useQuery({ queryKey: ["my-banks"], queryFn: () => WalletAPI.myBankAccounts() });
   // Effective withdrawal rules — drives whether bank details are mandatory.
   const { data: wdRulesData } = useQuery({ queryKey: ["user", "wd-rules"], queryFn: () => WalletAPI.wdRules() });
@@ -399,8 +402,24 @@ export default function WalletPage() {
       </section>
 
 
-      {/* No Add funds / Withdraw buttons (operator, 10 Dec): the admin does
-          every deposit and withdrawal with Add Fund / Deduct Fund. */}
+      {/* ── Primary Deposit & Withdraw Actions ────────────────── */}
+      <section className="grid grid-cols-2 gap-3">
+        <Button
+          size="lg"
+          onClick={() => setDepositOpen(true)}
+          className="h-12 gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+        >
+          <ArrowDownToLine className="size-4" /> Deposit
+        </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          onClick={() => setWithdrawOpen(true)}
+          className="h-12 gap-2 rounded-xl border-primary/40 text-sm font-semibold hover:bg-primary/10"
+        >
+          <ArrowUpToLine className="size-4" /> Withdraw
+        </Button>
+      </section>
 
       {/* ── Stat tiles (totals) ───────────────────────────────── */}
       <section className="grid grid-cols-2 gap-3">
@@ -657,10 +676,20 @@ export default function WalletPage() {
       </Dialog>
       )}
 
-      {/* ── Demo upgrade dialog ─────────────────────────────── */}
+      {/* ── Add Funds / Deposit Wizard (shows related broker QR & bank + proof upload) ── */}
+      <AddFundsWizard
+        open={depositOpen}
+        onClose={() => setDepositOpen(false)}
+        companyBanks={companyBanks ?? []}
+        onSuccess={() => {
+          qc.invalidateQueries({ queryKey: ["my-deposits"] });
+          qc.invalidateQueries({ queryKey: ["wallet-summary"] });
+          qc.invalidateQueries({ queryKey: ["wallet-txns"] });
+        }}
+      />
 
-      {/* ── Withdraw dialog (off — no Withdraw on the user side) ── */}
-      <Dialog open={false}>
+      {/* ── Withdraw dialog ── */}
+      <Dialog open={withdrawOpen} onOpenChange={setWithdrawOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Withdraw funds</DialogTitle>
@@ -1085,7 +1114,7 @@ function TransactionsFeed({
               ? "Deposits and admin credits will show here."
               : filter === "out"
                 ? "Withdrawals and admin debits will show here."
-                : "Contact your admin to add funds."}
+                : "Use Deposit above to add funds to your wallet."}
           </div>
         </div>
       ) : (
